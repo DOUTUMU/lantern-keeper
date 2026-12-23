@@ -13,6 +13,7 @@ Download `lantern-keeper-3-languages.html` and open it in a browser. Everything 
 | File | What it holds |
 | --- | --- |
 | `lantern-keeper-3-languages.html` | The finished game |
+| `index.html` | The front page of the web link, which opens the finished game |
 | `words.js` | All the text, in the three languages |
 | `rules.js` | The map and the rules for light |
 | `game.js` | The game itself: drawing, movement, sound and scenes |
