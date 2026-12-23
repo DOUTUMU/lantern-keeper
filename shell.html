@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lantern Keeper</title>
+<meta name="claude:search" content="A small browser adventure game seen from above, in a paper-cutout style. You guide a child with a lantern across a grey, forgotten island. Leaving a light behind makes hidden bridges real and wakes three funny villagers, ending in a festival. A cozy light puzzle game for phone and computer, about ten minutes long.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&family=Grandstander:wght@900&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--plum:#3a2747;--paper:#fff6e3;--sun:#ffce4a;--coral:#ee5f4e;--teal:#1d8a99}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#a9a5b5;color:var(--plum);font:600 17px/1.4 Nunito,system-ui,sans-serif;overscroll-behavior:none}
+body{position:fixed;inset:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block}
+#view{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+[hidden]{display:none!important}
+button{font:800 17px/1 Nunito,system-ui,sans-serif;color:var(--plum);background:var(--paper);border:0;border-radius:14px;min-height:48px;padding:0 20px;cursor:pointer;box-shadow:0 4px 0 #3a274755;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #3a274755}
+button:focus-visible{outline:4px solid var(--teal);outline-offset:3px}
+button.main{background:var(--sun);font:900 26px/1 "Londrina Solid",Nunito,sans-serif;min-height:60px;padding:0 34px}
+#hud{position:absolute;top:12px;left:12px;display:flex;gap:10px;align-items:center;background:var(--paper);border-radius:16px;padding:7px 12px;box-shadow:0 4px 0 #3a274744;pointer-events:none}
+#hud svg{width:28px;height:28px;display:block}
+#lamps,#folk{display:flex;gap:5px}
+#folk{border-left:2px dashed #3a274744;padding-left:10px}
+#folk svg{filter:grayscale(1);opacity:.32;transition:.8s}#folk svg.on{filter:none;opacity:1}
+.lamp{fill:none;stroke:#3a2747;stroke-width:2.5;stroke-dasharray:3 3}.lamp.in{fill:var(--sun);stroke-dasharray:none}
+#menuBtn{position:absolute;top:12px;right:12px;width:50px;min-height:46px;padding:0}
+#say{position:absolute;top:76px;left:50%;transform:translateX(-50%) rotate(-.6deg);width:max-content;max-width:min(88vw,460px);background:var(--plum);color:var(--paper);padding:10px 18px;border-radius:12px;text-align:center;transition:opacity .3s;pointer-events:none}
+#say.off{opacity:0}
+#act{position:absolute;right:max(18px,3vw);bottom:max(26px,4vh);width:104px;height:104px;border-radius:50%;padding:0 8px;background:var(--sun);font-size:16px;line-height:1.12;touch-action:none;transition:background .2s,opacity .2s}
+#act.take{background:#8fd8cf}#act.lampy{background:var(--coral);color:#fff}#act.no{background:#d9d3cf;opacity:.65}
+#act small{display:block;font-size:13px;margin-top:4px;opacity:.75}
+@media(hover:none){#act small{display:none}}
+.veil{position:absolute;inset:0;display:flex;background:#2b1c38b0;padding:16px;overflow:auto}
+.card{background:var(--paper);border-radius:22px;padding:22px;width:min(100%,420px);box-shadow:0 10px 0 #0003;display:grid;gap:12px;text-align:center}
+.card{margin:auto}.card button:not(.main){background:#f3dfbd}
+.card h2{font:900 36px/1.05 "Londrina Solid",sans-serif;margin:0}
+.card p{margin:0}
+#sceneBox{width:min(100%,600px,96vh);padding:14px 14px 18px}
+#stage{width:100%;aspect-ratio:4/3;border-radius:14px}
+#line{min-height:3em;font-size:19px;display:grid;place-items:center;text-wrap:balance}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:7vh 20px 7vh;text-align:center;pointer-events:none}
+#title button{pointer-events:auto}
+#title h1{font:900 clamp(52px,min(16.5vw,17vh),136px)/.84 "Londrina Solid",Impact,sans-serif;margin:0;color:var(--paper);text-shadow:0 5px 0 var(--plum),0 12px 0 #3a274733;transform:rotate(-2deg)}
+#title p{margin:20px auto 0;background:var(--plum);color:var(--paper);border-radius:10px;padding:8px 16px;max-width:360px}
+#title div:last-child{display:grid;gap:12px;justify-items:center}
+.langs{display:flex;justify-content:center;gap:8px}.langs button{padding:0 13px;min-height:44px;background:var(--paper)}.card .langs button{background:#f3dfbd;flex:1 1 auto;padding:0 6px;font-size:16px}
+.langs button[aria-pressed=true],.card .langs button[aria-pressed=true]{background:var(--teal);color:#fff}
+:lang(sk) :is(h1,h2,button.main){font-family:Grandstander,Nunito,sans-serif!important}:lang(sk) button.main{font-size:22px}:lang(sk) .card h2{font-size:30px}
+:lang(sk) #title h1{font-size:clamp(46px,min(14vw,15vh),112px);line-height:.95}:lang(gl) #title h1{font-size:clamp(52px,min(20vw,24vh),150px)}
+@media(max-height:480px){.veil{padding:8px}#sceneBox{width:min(100%,560px);grid-template-columns:1.3fr 1fr;align-items:center}#stage{grid-row:1/3}#title{padding:3vh 20px}#title p{margin-top:10px}#title>div:last-child{display:flex;flex-wrap:wrap;justify-content:center;align-items:center}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="The island of Hush, seen from above"></canvas>
+<div id="hud" hidden><div id="lamps" role="img" aria-label="Your lights"></div><div id="folk" role="img" aria-label="Villagers you brought back">
+<svg viewBox="0 0 28 28"><path d="M3 14q8-10 17 0q-9 10-17 0z" fill="#ee5f4e"/><path d="M18 14l8-6v12z" fill="#c9443a"/><circle cx="8" cy="13" r="1.6" fill="#3a2747"/></svg>
+<svg viewBox="0 0 28 28"><path d="M2 18q0-11 12-11t12 11q0 4-4 4H6q-4 0-4-4z" fill="#d98a3d"/><path d="M8 10l3 5M14 8l3 6M20 10l2 4" stroke="#fbe3b0" stroke-width="2.4" stroke-linecap="round"/></svg>
+<svg viewBox="0 0 28 28"><path d="M14 3q8 2 8 12l3 6H3l3-6q0-10 8-12z" fill="#7a62b8"/><circle cx="14" cy="23.500" r="3" fill="#ffce4a"/></svg></div></div>
+<button id="menuBtn" hidden aria-label="Menu"><svg width="24" height="20" viewBox="0 0 24 20"><path d="M2 3h20M2 10h20M2 17h20" stroke="#3a2747" stroke-width="3.500" stroke-linecap="round"/></svg></button>
+<div id="say" class="off" role="status"></div>
+<button id="act" hidden></button>
+<div id="title"><div><h1>Lantern<br>Keeper</h1><p>The island of Hush has forgotten itself. You have one light left.</p></div>
+<div><div class="langs"></div><button id="begin" class="main">Begin</button><button id="fresh" hidden>Start over</button></div></div>
+<div id="menu" class="veil" hidden><div class="card"><h2>Resting</h2>
+<button id="resume" class="main">Keep playing</button><div class="langs"></div><button id="hintBtn">Give me a hint</button><p id="hintText" hidden></p>
+<button id="home">Gather my lights, go back</button><button id="sound">Sound: on</button><button id="again">Start over</button></div></div>
+<div id="scene" class="veil" hidden><div class="card" id="sceneBox"><canvas id="stage"></canvas><p id="line"></p><button id="next" class="main">Continue</button></div></div>
+<div id="end" class="veil" hidden><div class="card"><h2>Welcome home, Keeper</h2><p>Tobb, Pim and Osk remember. So does the island, and so do you.</p><button id="stay" class="main">Stay at the festival</button><button id="replay">Play again</button></div></div>
+<script>
+/*WORDS*/
+</script>
+<script>
+/*RULES*/
+</script>
+<script>
+/*GAME*/
+</script>
+</body>
+</html>
